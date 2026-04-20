@@ -139,8 +139,8 @@ MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 # image：轮播用的图片，如 img/37825206.png 或 movie_cover/xxx.png；留空则用该电影的默认封面
 CAROUSEL = [
     {'movie_id': 2154, 'image': 'img/01.png'},   # 第 1 张
-    {'movie_id': 2, 'image': ''},   # 第 2 张
-    {'movie_id': 3, 'image': ''},   # 第 3 张
-    {'movie_id': 4, 'image': ''},   # 第 4 张
+    {'movie_id': 2, 'image': 'img/02bawang.jpg'},   # 第 2 张
+    {'movie_id': 3, 'image': 'img/03Agan.jpg'},   # 第 3 张
+    {'movie_id': 4, 'image': 'img/04shashou.jpg'},   # 第 4 张
     {'movie_id': 5, 'image': ''},   # 第 5 张
 ]

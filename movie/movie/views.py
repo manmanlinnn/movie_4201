@@ -158,15 +158,35 @@ def logout(request):
     return redirect(reverse("index"))
 
 
+# def login_in(func):  # 验证用户是否登录
+#     @wraps(func)
+#     def wrapper(*args, **kwargs):
+#         request = args[0]
+#         is_login = request.session.get("login_in")
+#         if is_login:
+#             return func(*args, **kwargs)
+#         else:
+#             return redirect(reverse("login"))
+#
+#     return wrapper
+
 def login_in(func):  # 验证用户是否登录
     @wraps(func)
     def wrapper(*args, **kwargs):
         request = args[0]
         is_login = request.session.get("login_in")
-        if is_login:
-            return func(*args, **kwargs)
-        else:
+        user_id = request.session.get("user_id")
+
+        # session里没有登录信息，直接去登录页
+        if not is_login or not user_id:
             return redirect(reverse("login"))
+
+        # session里有登录信息，但数据库中用户已被管理员删除
+        if not User.objects.filter(id=user_id).exists():
+            request.session.flush()   # 清除失效登录状态
+            return redirect(reverse("login"))
+
+        return func(*args, **kwargs)
 
     return wrapper
 

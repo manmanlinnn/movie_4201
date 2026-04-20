@@ -30,6 +30,7 @@ class Tags(models.Model):
         verbose_name = "标签"
         verbose_name_plural = "标签"
 
+
     def __str__(self):
         return self.name
 
@@ -46,7 +47,8 @@ class UserTagPrefer(models.Model):
         verbose_name_plural = "偏好"
 
     def __str__(self):
-        return self.user.username + str(self.score)
+        return f"{self.user} - {self.tag} 偏好值 {self.score}"
+
 
 
 class Movie(models.Model):
@@ -112,6 +114,11 @@ class Rate(models.Model):
     class Meta:
         verbose_name = "评分信息"
         verbose_name_plural = verbose_name
+        verbose_name = "评分信息"
+        verbose_name_plural = "评分信息"
+
+    def __str__(self):
+        return f"{self.user} 给《{self.movie}》评分 {self.mark}"
 
 #电影评论表
 class Comment(models.Model):
@@ -124,6 +131,9 @@ class Comment(models.Model):
         verbose_name = "评论"
         verbose_name_plural = verbose_name
 
+    def __str__(self):
+         return f"《{self.movie}》- {self.user}：{self.content[:20]}"
+
 
 class LikeComment(models.Model):
     comment = models.ForeignKey(Comment, on_delete=models.CASCADE, verbose_name='评论')
@@ -133,14 +143,32 @@ class LikeComment(models.Model):
         verbose_name = "评论点赞"
         verbose_name_plural = verbose_name
         unique_together = [['comment', 'user']]
+        verbose_name = "评论点赞"
+        verbose_name_plural = "评论点赞"
 
+    def __str__(self):
+        return f"{self.user} 点赞了评论 {self.comment.id}"
+
+
+# class CommentReply(models.Model):
+#     """评论回复"""
+#     comment = models.ForeignKey(Comment, on_delete=models.CASCADE, verbose_name='原评论')
+#     user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name='回复用户')
+#     content = models.CharField(max_length=255, verbose_name='回复内容')
+#     create_time = models.DateTimeField(auto_now_add=True)
+# class Meta:
+#         verbose_name = "评论回复"
+#         verbose_name_plural = verbose_name
 
 class CommentReply(models.Model):
-    """评论回复"""
     comment = models.ForeignKey(Comment, on_delete=models.CASCADE, verbose_name='原评论')
     user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name='回复用户')
     content = models.CharField(max_length=255, verbose_name='回复内容')
-    create_time = models.DateTimeField(auto_now_add=True)
-class Meta:
+    create_time = models.DateTimeField(auto_now_add=True, verbose_name='创建时间')
+
+    def __str__(self):
+        return f"{self.user} 回复: {self.content[:20]}"
+
+    class Meta:
         verbose_name = "评论回复"
-        verbose_name_plural = verbose_name
+        verbose_name_plural = "评论回复"

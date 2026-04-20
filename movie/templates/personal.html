@@ -18,7 +18,7 @@
                                 {% else %}
                                     {# Gravatar 在部分网络环境可能无法访问，这里用本地默认头像兜底 #}
                                     <img class="img-responsive img-rounded"
-                                         src="{% static 'images/boy7.PNG' %}"
+                                         src="{% static 'images/touxiang1.jpg' %}"
                                          style="max-width: 150px; max-height: 150px; border-radius: 50%;">
                                 {% endif %}
                             </div>
@@ -206,7 +206,10 @@
                             borderColor: barColors,
                             borderWidth: 1,
                             borderRadius: 8,
-                            borderSkipped: false
+                            borderSkipped: false,
+                            categoryPercentage: 0.5,
+                            barPercentage: 0.45,
+                            maxBarThickness: 50
                         }]
                     },
                     options: {

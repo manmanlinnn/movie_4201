@@ -82,12 +82,18 @@ class RegisterForm(forms.Form):
             raise forms.ValidationError("Your name already exists.")
         return name
 
+    # def clean_password1(self):
+    #     password1 = self.cleaned_data.get("password1")
+    #     if len(password1) < 6:
+    #         raise forms.ValidationError(".")
+    #     elif len(password1) > 20:
+    #         raise forms.ValidationError("Your password is too long.")
+    #     return password1
+
     def clean_password1(self):
         password1 = self.cleaned_data.get("password1")
-        if len(password1) < 6:
-            raise forms.ValidationError("Your password is too short.")
-        elif len(password1) > 20:
-            raise forms.ValidationError("Your password is too long.")
+        if len(password1) > 20:
+            raise forms.ValidationError("密码不能超过20位。")
         return password1
 
     def clean_password2(self):
