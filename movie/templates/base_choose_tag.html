@@ -1,0 +1,73 @@
+{# 新用户选择标签专用：无侧边栏推荐，仅保留头部和主内容 #}
+<!DOCTYPE html>
+{% load static %}
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>推荐系统 - 选择标签</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
+    <link rel="stylesheet" href="{% static 'css/zerogrid.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    <link href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN"
+          crossorigin="anonymous">
+</head>
+<body>
+<div class="wrap-body">
+    <header>
+        <div class="wrap-header zerogrid">
+            <div class="row">
+                <div class="col-1-2">
+                    <div class="wrap-col">
+                        <div class="logo" style="font-size: 33px;padding: 16px 0;font-family: sans-serif;">
+                            <a href="/"> 电影推荐系统</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-1-2">
+                    <div class="wrap-col f-right">
+                        <span style="color:#fff;">{{ request.session.name }}</span>
+                        <a href="{% url 'logout' %}" style="margin-left:10px;color:#fcab2b;">退出登录</a>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div id="menu">
+                    <nav>
+                        <div class="wrap-nav">
+                            <ul>
+                                <li><a href="{% url 'index' %}">首页</a></li>
+                                <li class="active"><a href="#">标签</a></li>
+                                <li><a href="{% url 'personal' %}">{{ request.session.name }}</a></li>
+                                <li><a href="{% url 'logout' %}">退出登录</a></li>
+                            </ul>
+                        </div>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </header>
+    <section id="container">
+        <div class="wrap-container zerogrid">
+            <div id="main-content" class="col-full" style="width:100%;">
+                {% block main_content %}
+                {% endblock %}
+            </div>
+        </div>
+    </section>
+    <footer>
+        <div class="bottom-footer">
+            <div class="wrap-bottom ">
+                <div class="copyright"></div>
+            </div>
+        </div>
+    </footer>
+</div>
+<script src="{% static 'js/jquery-2.1.1.min.js' %}"></script>
+<script src="{% static 'js/bootstrap.min.js' %}"></script>
+{% block bottom-js %}
+{% endblock %}
+</body>
+</html>

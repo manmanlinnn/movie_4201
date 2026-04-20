@@ -1,0 +1,255 @@
+{#{% load grav_tag %}#}
+<!DOCTYPE html>
+{% load static %}
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>推荐系统</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
+    <link rel="stylesheet" href="{% static 'css/zerogrid.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    <link href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN"
+          crossorigin="anonymous">
+</head>
+<body>
+<div class="wrap-body">
+    <header>
+        <div class="wrap-header zerogrid">
+            <div class="row">
+                <div class="col-1-2">
+                    <div class="wrap-col">
+                        <div class="logo" style="font-size: 33px;padding: 16px 0;font-family: sans-serif; ">
+                            <a href="/"> 电影推荐系统</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-1-2">
+                    <div class="wrap-col f-right search-wrap" style="position: relative;">
+                        <form method="post" action="{% url 'search' %}" id="search">
+                            {% csrf_token %}
+                            <input name="search" id="search-input" type="text" size="40" placeholder="按电影名模糊搜索..." value="{{ request.session.search|default:'' }}" autocomplete="off"/>
+                            <input type="submit" value="提交" class="search-submit-btn">
+                        </form>
+                        <div id="search-suggest" class="search-suggest" style="display: none; position: absolute; left: 0; top: 100%; margin-top: 2px; min-width: 280px; max-width: 400px; max-height: 320px; overflow-y: auto; background: #fff; border: 1px solid #ddd; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 9999; list-style: none; padding: 0; margin: 0;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div id="menu">
+                    <nav>
+                        <div class="wrap-nav">
+                            <ul>
+                                <li class="active"><a href= {% url 'index' %}>首页</a></li>
+                                <li class="active"><a href= {% url 'all_tags' %}>标签</a></li>
+                                {% if request.session.login_in == True %}
+                                    <li><a href="{% url 'personal' %}">{{ request.session.name }}</a></li>
+                                    <li><a href="{% url 'logout' %}">退出登录</a></li>
+                                {% else %}
+                                    {{ request.session.login_in }}
+                                    <li class="active"><a href= {% url 'login' %}>登录</a></li>
+                                    <li class="active"><a href= {% url 'register' %}>注册</a></li>
+                                    {#                                    <li><a href="{% url 'clear_cache' %}">清除缓存</a></li>#}
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!--////////////////////////////////////Container-->
+    <section id="container">
+        <div class="wrap-container zerogrid">
+            <div id="main-content" class="col-2-3">
+                {% block main_content %}
+                {% endblock %}
+            </div>
+            <div id="sidebar" class="col-1-3">
+                <div class="wrap-sidebar">
+                    {% if new_list %}
+                    <div class="widget wid-new-updates">
+                        <div class="wid-header">
+                            <h5>最近更新</h5>
+                        </div>
+                        <div class="wid-content">
+                            <ul id="latest-movie">
+                                {% for movie in new_list %}
+                                    <li><a href="{% url 'movie' movie.id %}">{{ movie.name }}</a><span><img src="/static/images/hot.png"/></span></li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if request.session.login_in == True and sidebar_recommend_list %}
+                    <div class="widget wid-last-updates">
+                        <div class="wid-header">
+                            <div class="row">
+                                <div class="col-md-9">
+                                    <h5>{{ sidebar_recommend_title|default:"你可能喜欢" }}</h5>
+                                </div>
+                                <div class="col-md-3">
+                                    <button type="button" style="color: white" onclick="refreshSidebarRecommend()" class="btn btn-warning">换一批</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="wid-content" id="sidebar-recommend" data-url="{{ sidebar_recommend_api_url|default:'/item_recommend/' }}">
+                            {% if sidebar_recommend_list %}
+                            {% for movie in sidebar_recommend_list %}
+                                <div class="post">
+                                    <a href="{% url 'movie' movie.id %}"><img src="{{ MEDIA_URL }}{{ movie.image_link }}"/></a>
+                                    <div class="wrapper">
+                                        <a href="{% url 'movie' movie.id %}"><h6>{{ movie.name }}</h6></a>
+                                        <p>{{ movie.years }}</p>
+                                        <a href="{% url 'movie' movie.id %}">{{ movie.d_rate|default:movie.movie_rate }}</a>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+    <!--////////////////////////////////////Footer-->
+    <footer>
+        <div class="bottom-footer">
+            <div class="wrap-bottom ">
+                <div class="copyright">
+{#                    <p>©2020 <a href="http://www.colaplusice.com/" target="_blank">Colaplusice</a>电影推荐系统</p>#}
+                </div>
+            </div>
+        </div>
+    </footer>
+
+
+</div>
+<script src="{% static 'js/jquery-2.1.1.min.js' %}"></script>
+<script src="{% static "/js/bootstrap.min.js" %}"></script>
+{#<script src="{% static 'js/css3-mediaqueries.js' %}"></script>#}
+{% block bottom-js %}
+{% endblock %}
+<script>
+    function renderSidebarRecommend(result) {
+        var html = '';
+        for (var i = 0; i < result.length; i++) {
+            var movie = result[i];
+            var scoreText = movie.d_rate ? ('评分 ' + movie.d_rate) : '';
+            html += '<div class="post">' +
+                '<a href="/movie/' + movie.id + '/"><img src="' + movie.image_link + '"/></a>' +
+                '<div class="wrapper">' +
+                '<a href="/movie/' + movie.id + '/"><h6>' + movie.name + '</h6></a>' +
+                '<p>' + (movie.years || '') + '</p>' +
+                '<a href="/movie/' + movie.id + '/">' + scoreText + '</a>' +
+                '</div></div>';
+        }
+        return html;
+    }
+
+    function refreshSidebarRecommend() {
+        var container = $('#sidebar-recommend');
+        if (!container.length) {
+            return;
+        }
+        var requestUrl = container.attr('data-url') || container.data('url');
+        if (!requestUrl) {
+            console.error('sidebar recommend missing data-url');
+            alert('推荐刷新失败，请稍后重试');
+            return;
+        }
+
+        var refreshButton = container.closest('.widget').find('.btn-warning').first();
+        refreshButton.prop('disabled', true).text('加载中...');
+
+        fetch(requestUrl, {
+            method: 'GET',
+            cache: 'no-store',
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        }).then(function (response) {
+            if (!response.ok) {
+                throw new Error('HTTP ' + response.status);
+            }
+            return response.json();
+        }).then(function (result) {
+            if (!Array.isArray(result)) {
+                console.error('sidebar recommend response is not json array', result);
+                throw new Error('response is not array');
+            }
+            container.html(renderSidebarRecommend(result));
+        }).catch(function (error) {
+            console.error('sidebar recommend refresh failed:', error);
+            alert('推荐刷新失败，请稍后重试');
+        }).finally(function () {
+            refreshButton.prop('disabled', false).text('换一批');
+        });
+    }
+
+    function get_user_recommend() {
+        refreshSidebarRecommend();
+    }
+
+    // Recommendation content refreshes only when clicking the button
+
+    // Search suggestions
+    // 搜索框输入时显示模糊匹配提示
+    (function () {
+        var $input = $('#search-input');
+        var $suggest = $('#search-suggest');
+        var timer = null;
+        var suggestUrl = '{% url "search_suggest" %}';
+
+        function hideSuggest() {
+            setTimeout(function () { $suggest.hide().empty(); }, 150);
+        }
+
+        $input.on('input', function () {
+            var q = $.trim($input.val());
+            clearTimeout(timer);
+            if (!q) {
+                $suggest.hide().empty();
+                return;
+            }
+            timer = setTimeout(function () {
+                $.get(suggestUrl, { q: q }, function (data) {
+                    if (!data || data.length === 0) {
+                        $suggest.hide().empty();
+                        return;
+                    }
+                    var html = '';
+                    for (var i = 0; i < data.length; i++) {
+                        var item = data[i];
+                        html += '<a href="/movie/' + item.id + '" class="search-suggest-item" style="display:block;padding:10px 14px;color:#333;text-decoration:none;border-bottom:1px solid #eee;">' +
+                            '<span class="fa fa-search" style="margin-right:8px;color:#999;"></span>' + item.name + '</a>';
+                    }
+                    $suggest.html(html).show();
+                }).fail(function () {
+                    $suggest.hide().empty();
+                });
+            }, 280);
+        });
+
+        $suggest.on('click', 'a.search-suggest-item', function () {
+            $suggest.hide().empty();
+        });
+
+        $input.on('blur', hideSuggest);
+        $input.on('focus', function () {
+            if ($suggest.children().length) $suggest.show();
+        });
+
+        $(document).on('click', function (e) {
+            if (!$(e.target).closest('.search-wrap').length) $suggest.hide().empty();
+        });
+    })();
+</script>
+
+</body>
+</html>

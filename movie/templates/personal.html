@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% load grav_tag %}
+{% load static %}
+{% block main_content %}
+    <div class="warp-content">
+        <div class="container-fluid">
+            <h1 align="center" style="margin-bottom: 20px">个人信息</h1>
+            <div class="thumbnail movie">
+                <div class="row" style="margin-top: 20px">
+                    <div class="col-md-9 col-md-offset-1">
+                        <div class="row">
+                            <div class="col-md-4 col-sm-12">
+                                {% if user.avatar %}
+                                    <img class="img-responsive img-rounded"
+                                         src="{{ user.avatar.url }}"
+                                         onerror="this.onerror=null;this.src='{% static 'images/boy7.PNG' %}';"
+                                         style="max-width: 150px; max-height: 150px; border-radius: 50%;">
+                                {% else %}
+                                    {# Gravatar 在部分网络环境可能无法访问，这里用本地默认头像兜底 #}
+                                    <img class="img-responsive img-rounded"
+                                         src="{% static 'images/boy7.PNG' %}"
+                                         style="max-width: 150px; max-height: 150px; border-radius: 50%;">
+                                {% endif %}
+                            </div>
+                            <div class="col-md-8 col-sm-12">
+                                <div class="row">
+                                    <p style="padding: 10px;margin-left: 5px;font-size: 20px">
+                                        用户名: {{ user.username }}
+                                    </p>
+                                </div>
+                                {% if user.email %}
+                                <div class="row">
+                                    <p style="padding: 10px;margin-left: 5px;font-size: 20px">
+                                        邮箱: {{ user.email }}
+                                    </p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="row" style="margin-top: 20px">
+                            <div class="col-md-4">
+                                <h2><a style="padding: 10px; font-size: 30px" class="btn-lg btn-block btn-warning" href="{% url 'mycollect' %}">我的收藏</a>
+                                </h2>
+                            </div>
+                            <div class="col-md-4">
+                                <h2><a style="padding: 10px; font-size: 30px" class="btn-lg btn-block btn-info" href="{% url 'my_comments' %}">我的评论</a>
+                                </h2>
+                            </div>
+                            <div class="col-md-4">
+                                <h2><a style="padding: 10px; font-size: 30px" class="btn-lg btn-block btn-primary " href="{% url 'my_rate' %}">我的评分</a>
+                                </h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" style="margin-top: 20px">
+                    <div class="col-md-9 col-md-offset-1">
+                        <form action="{% url 'personal' %}" method='post' enctype="multipart/form-data" autocomplete="on">
+                            {% csrf_token %}
+                            {% for field in form %}
+                                <div class="form-group">
+                                    {{ field.label_tag }}
+                                    {{ field.errors }}
+                                    {{ field }}
+                                </div>
+                            {% endfor %}
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <button type="reset" class="btn-lg btn-block btn-danger ">重置</button>
+                                </div>
+                                <div class="col-md-6">
+                                    <button type="submit" class="btn-lg btn-success btn-block">修改信息</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                {# 收藏数据分析可视化 #}
+                <div class="row" style="margin-top: 30px;">
+                    <div class="col-md-9 col-md-offset-1">
+                        <h2 style="border-bottom: dashed #fcab2b 1px; padding-bottom: 10px;">收藏电影分析</h2>
+                        <p style="color:#ddd;">总收藏数：<strong id="collect-total">-</strong></p>
+                        <div id="collect-analysis-empty" style="display:none; color:#ddd; padding: 10px 0;">
+                            你目前还没有收藏电影，收藏后这里会展示分析图表。
+                        </div>
+                        <div class="row" id="collect-analysis-charts">
+                            <div class="col-md-6" style="margin-bottom: 20px;">
+                                <div style="background: rgba(0,0,0,0.35); padding: 12px; border-radius: 10px;">
+                                    <h4 style="color:#fff; margin-top: 0;">标签偏好雷达图</h4>
+                                    <canvas id="collectRadar" height="220"></canvas>
+                                </div>
+                            </div>
+                            <div class="col-md-6" style="margin-bottom: 20px;">
+                                <div style="background: rgba(0,0,0,0.35); padding: 12px; border-radius: 10px;">
+                                    <h4 style="color:#fff; margin-top: 0;">标签占比饼图</h4>
+                                    <canvas id="collectPie" height="220"></canvas>
+                                </div>
+                            </div>
+                            <div class="col-md-12" style="margin-bottom: 10px;">
+                                <div style="background: rgba(0,0,0,0.35); padding: 12px; border-radius: 10px;">
+                                    <h4 style="color:#fff; margin-top: 0;">收藏电影年代分布（柱状图）</h4>
+                                    <canvas id="collectBar" height="140"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block bottom-js %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            var raw = '{{ collect_analysis_json|default:"{}"|escapejs }}';
+            var data = {};
+            try { data = JSON.parse(raw); } catch (e) { data = {}; }
+
+            var total = data.total || 0;
+            var totalEl = document.getElementById('collect-total');
+            if (totalEl) totalEl.textContent = String(total);
+            var emptyEl = document.getElementById('collect-analysis-empty');
+            var chartsEl = document.getElementById('collect-analysis-charts');
+            if (total <= 0) {
+                if (emptyEl) emptyEl.style.display = 'block';
+                if (chartsEl) chartsEl.style.display = 'none';
+                return;
+            }
+
+            // 莫兰迪色系，更柔和美观
+            function palette(n) {
+                var base = ['#a8b5a0', '#c4b7a6', '#b8a9c9', '#a5b8c4', '#c9b8a8', '#b5c4b0', '#c4a9a9', '#a9b8c4'];
+                var out = [];
+                for (var i = 0; i < n; i++) out.push(base[i % base.length]);
+                return out;
+            }
+
+            // 雷达图
+            var radar = data.radar || {};
+            var radarCtx = document.getElementById('collectRadar');
+            if (radarCtx && radar.labels && radar.labels.length) {
+                new Chart(radarCtx, {
+                    type: 'radar',
+                    data: {
+                        labels: radar.labels,
+                        datasets: [{
+                            label: '收藏标签次数',
+                            data: radar.values || [],
+                            fill: true,
+                            backgroundColor: 'rgba(252,171,43,0.18)',
+                            borderColor: '#fcab2b',
+                            pointBackgroundColor: '#fcab2b'
+                        }]
+                    },
+                    options: {
+                        plugins: { legend: { labels: { color: '#fff' } } },
+                        scales: {
+                            r: {
+                                angleLines: { color: 'rgba(255,255,255,0.15)' },
+                                grid: { color: 'rgba(255,255,255,0.15)' },
+                                pointLabels: { color: '#fff' },
+                                ticks: { color: 'rgba(255,255,255,0.8)', backdropColor: 'transparent' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 饼图
+            var pie = data.pie || {};
+            var pieCtx = document.getElementById('collectPie');
+            if (pieCtx && pie.labels && pie.labels.length) {
+                new Chart(pieCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: pie.labels,
+                        datasets: [{
+                            data: pie.values || [],
+                            backgroundColor: palette(pie.labels.length),
+                            borderColor: 'rgba(0,0,0,0.2)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        plugins: { legend: { labels: { color: '#fff' } } }
+                    }
+                });
+            }
+
+            // 柱状图：莫兰迪色、圆角、渐变，更美观
+            var bar = data.bar || {};
+            var barCtx = document.getElementById('collectBar');
+            if (barCtx && bar.labels && bar.labels.length) {
+                var barColors = palette(bar.labels.length);
+                new Chart(barCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: bar.labels,
+                        datasets: [{
+                            label: '收藏数量',
+                            data: bar.values || [],
+                            backgroundColor: barColors.map(function(c) { return c + 'dd'; }),
+                            borderColor: barColors,
+                            borderWidth: 1,
+                            borderRadius: 8,
+                            borderSkipped: false
+                        }]
+                    },
+                    options: {
+                        plugins: {
+                            legend: { labels: { color: '#fff' } }
+                        },
+                        scales: {
+                            x: {
+                                ticks: { color: '#fff', font: { size: 12 } },
+                                grid: { color: 'rgba(255,255,255,0.10)' }
+                            },
+                            y: {
+                                ticks: { color: '#fff' },
+                                grid: { color: 'rgba(255,255,255,0.10)' },
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        })();
+    </script>
+{% endblock %}

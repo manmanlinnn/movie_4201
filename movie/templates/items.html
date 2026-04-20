@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block main_content %}
+    <div class="wrap-content">
+        <div class="movie">
+            {% if carousel_movies %}
+                <div id="homeHotCarousel" class="carousel slide home-hot-carousel" data-ride="carousel"
+                     style="margin: 20px 25px 0 25px; border-radius: 10px; overflow: hidden;">
+                    <ol class="carousel-indicators">
+                        {% for item in carousel_movies %}
+                            <li data-target="#homeHotCarousel" data-slide-to="{{ forloop.counter0 }}"
+                                class="{% if forloop.first %}active{% endif %}"></li>
+                        {% endfor %}
+                    </ol>
+                    <div class="carousel-inner" role="listbox">
+                        {% for item in carousel_movies %}
+                            <div class="item {% if forloop.first %}active{% endif %}">
+                                <a href="{% url 'movie' item.movie.id %}" style="display:block;">
+                                    <img src="{{ MEDIA_URL }}{{ item.image }}" alt="{{ item.movie.name }}"
+                                         style="width:100%; height: 360px; object-fit: cover;">
+                                </a>
+                                <div class="carousel-caption"
+                                     style="background: rgba(0,0,0,0.55); border-radius: 8px; padding: 10px 14px;">
+                                    <h3 style="margin: 0 0 6px 0; color: #fff;">{{ item.movie.name }}</h3>
+                                    <p style="margin:0; color:#eee;">
+                                        {{ item.movie.years }}{% if item.movie.d_rate %} · 豆瓣 {{ item.movie.d_rate }}{% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <a class="left carousel-control" href="#homeHotCarousel" role="button" data-slide="prev">
+                        <span class="glyphicon glyphicon-chevron-left" aria-hidden="true"></span>
+                        <span class="sr-only">上一张</span>
+                    </a>
+                    <a class="right carousel-control" href="#homeHotCarousel" role="button" data-slide="next">
+                        <span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
+                        <span class="sr-only">下一张</span>
+                    </a>
+                </div>
+            {% endif %}
+            <div class="title">
+                <center><h2>{{ title }}</h2>
+                    <form method="post" action="{% url 'index' %}" class="form-inline" style="display:inline;float: right; margin-top: 10px; margin-right: 15px">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <select onchange="this.form.submit()" name="order">
+                                <option value="nums" id="nums" disabled selected>热度排序</option>
+                                <option value="collect" id="collect">收藏排序</option>
+                                <option value="rate" id="rate">评分排序</option>
+                                <option value="years" id="years">时间排序</option>
+                            </select>
+                        </div>
+                    </form>
+                </center>
+            </div>
+            <div class="row">
+                {% for movie in movies %}
+                    <div class="col-1-4">
+                        <div class="wrap-col">
+                            <div class="post">
+                                <div class="view effect">
+                                    <img class="thumb" src="{{ MEDIA_URL }}{{ movie.image_link }}"/>
+                                    <div class="mask">
+                                        <a href="{% url 'movie' movie.id %}" class="info" title="Full Image"><img src="{{ MEDIA_URL }}{{ movie.image_link }}"/></a>
+                                    </div>
+                                </div>
+                                <div class="clear"></div>
+                                <a href="{% url 'movie' movie.id %}"><h3>{{ movie.name }}</h3></a>
+                                <span>{{ movie.years }}</span>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="row pagination-row" align="center" style="margin-top: 30px; margin-bottom: 30px; width: 100%; overflow-x: auto;">
+                {% if movies.has_other_pages %}
+                    <ul class="pagination pagination-nav" style="display: inline-flex; flex-wrap: nowrap; list-style: none; padding: 0; margin: 0; align-items: center;">
+                        {% if movies.has_previous %}
+                            <li style="margin: 0 5px; flex-shrink: 0;"><a href="?page={{ movies.previous_page_number }}" style="padding: 8px 15px; text-decoration: none; border: 1px solid #ddd; color: #333; background: #fff;">&laquo; 上一页</a></li>
+                        {% else %}
+                            <li style="margin: 0 5px; flex-shrink: 0;" class="disabled"><span style="padding: 8px 15px; border: 1px solid #ddd; color: #999; background: #f5f5f5;">&laquo; 上一页</span></li>
+                        {% endif %}
+                        
+                        {% for page_num in movies.paginator.page_range %}
+                            {% if page_num == movies.number %}
+                                <li style="margin: 0 2px; flex-shrink: 0;" class="active"><span style="padding: 8px 12px; border: 1px solid #007bff; color: #fff; background: #007bff; display: block;">{{ page_num }}</span></li>
+                            {% elif page_num <= movies.number|add:5 and page_num >= movies.number|add:-5 %}
+                                <li style="margin: 0 2px; flex-shrink: 0;"><a href="?page={{ page_num }}" style="padding: 8px 12px; text-decoration: none; border: 1px solid #ddd; color: #333; background: #fff; display: block;">{{ page_num }}</a></li>
+                            {% elif page_num == 1 or page_num == movies.paginator.num_pages %}
+                                <li style="margin: 0 2px; flex-shrink: 0;"><a href="?page={{ page_num }}" style="padding: 8px 12px; text-decoration: none; border: 1px solid #ddd; color: #333; background: #fff; display: block;">{{ page_num }}</a></li>
+                            {% elif page_num == movies.number|add:6 or page_num == movies.number|add:-6 %}
+                                <li style="margin: 0 2px; flex-shrink: 0;"><span style="padding: 8px 12px; color: #999;">...</span></li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        <li style="margin: 0 10px; padding: 8px 12px; color: #333; background: #f5f5f5; border: 1px solid #ddd; flex-shrink: 0;">
+                            {{ movies.number }}/{{ movies.paginator.num_pages }}
+                        </li>
+
+                        {# 跳转到指定页 #}
+                        <li style="margin: 0 10px; flex-shrink: 0;">
+                            <form onsubmit="return __gotoPage(event, {{ movies.paginator.num_pages }});" style="display: inline-flex; align-items: center; gap: 6px;">
+                                <span class="pagination-jump-label">跳转到</span>
+                                <input id="page-jump-input"
+                                       type="number"
+                                       min="1"
+                                       max="{{ movies.paginator.num_pages }}"
+                                       value="{{ movies.number }}"
+                                       style="width: 72px; padding: 7px 8px; border: 1px solid #ddd; border-radius: 4px; color:#333; background:#fff !important;">
+                                <button type="submit" style="padding: 8px 12px; border: 1px solid #ddd; background: #f0f0f0 !important; color:#333 !important; border-radius: 4px; cursor: pointer;">确定</button>
+                            </form>
+                        </li>
+                        
+                        {% if movies.has_next %}
+                            <li style="margin: 0 5px; flex-shrink: 0;"><a href="?page={{ movies.next_page_number }}" style="padding: 8px 15px; text-decoration: none; border: 1px solid #ddd; color: #333; background: #fff;">下一页 &raquo;</a></li>
+                        {% else %}
+                            <li style="margin: 0 5px; flex-shrink: 0;" class="disabled"><span style="padding: 8px 15px; border: 1px solid #ddd; color: #999; background: #f5f5f5;">下一页 &raquo;</span></li>
+                        {% endif %}
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block bottom-js %}
+    <script>
+        $('option').removeAttr('disabled').removeAttr('selected');
+        var title = "{{ title }}";
+        if (title === "评分排序") {
+            $('#rate').attr('disabled',true).attr('selected',true);
+        } else if (title === '收藏排序') {
+            $('#collect').attr('disabled',true).attr('selected',true);
+        } else if (title === '时间排序') {
+            $('#years').attr('disabled',true).attr('selected',true);
+        }
+
+        function __gotoPage(e, maxPages) {
+            e.preventDefault();
+            var input = document.getElementById('page-jump-input');
+            if (!input) return false;
+            var v = parseInt(input.value || '1', 10);
+            if (isNaN(v)) v = 1;
+            if (v < 1) v = 1;
+            if (v > maxPages) v = maxPages;
+
+            // 保留当前 URL 里的其它参数（如 search），只替换 page
+            var url = new URL(window.location.href);
+            url.searchParams.set('page', String(v));
+            window.location.href = url.toString();
+            return false;
+        }
+
+    </script>
+
+{% endblock %}

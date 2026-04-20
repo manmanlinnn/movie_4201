@@ -1,0 +1,351 @@
+{% extends "base.html" %}
+{% load static %}
+{% load grav_tag %}
+{% load is_like %}
+{% block main_content %}
+    <style>
+        .reply-form-hidden { display: none; }
+        .reply-form-hidden:target { display: block !important; }
+    </style>
+    <div class="wrap-content">
+        <!-- 返回按钮 -->
+        <div style="margin-bottom: 20px;">
+            <a href="javascript:history.back()" class="btn btn-default" style="padding: 8px 20px; text-decoration: none; background: #f5f5f5; border: 1px solid #ddd; color: #333; border-radius: 4px;">
+                <span style="margin-right: 5px;">&larr;</span>返回上一页            </a>
+        </div>
+        <article>
+            <div class="art-header">
+                <div class="row">
+                    <div class="col-md-3 " style="margin-bottom: 10px ;margin-top: 10px">
+                        <img src="{{ MEDIA_URL }}{{ movie.image_link }}"/>
+                    </div>
+                    <div class="col-md-9">
+                        <div class="wrap-col" style="overflow: auto">
+                            <ul class="movie-info movie-detail-orange" style="overflow: auto">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><span class="movie-info-label" style="color: #fcab2b !important;">电影名:</span> <a href="#" style="color: #fcab2b !important;">{{ movie.name }}</a></p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><span class="movie-info-label" style="color: #fcab2b !important;">上映日期:</span> <a href="#" style="color: #fcab2b !important;">{{ movie.years }}</a></p>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><span class="movie-info-label" style="color: #fcab2b !important;">导演:</span> <a href="#" style="color: #fcab2b !important;">{{ movie.director }}</a></p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><span class="movie-info-label" style="color: #fcab2b !important;">主演:</span>
+                                            <span class="actor-list" 
+                                                  style="cursor: pointer; text-decoration: underline; color: #fcab2b !important;"
+                                                  data-actors="{{ movie.leader }}"
+                                                  title="{{ movie.leader }}">
+                                                {{ movie.leader|slice:30 }}{% if movie.leader|length > 30 %}...{% endif %}
+                                            </span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <li>
+                                    <div class="row">
+                                        <div class="col-1-3">
+                                            <a target="_blank" style="display: inline-block; margin-left: 15px" class="btn-lg btn-success" href="https://so.iqiyi.com/so/q_{{ movie.name|urlencode }}">前往观看</a>
+                                        </div>
+                                        <div class="col-1-3">
+                                            {% if is_collect %}
+                                                <a class="btn-lg btn-warning" style="display: inline-block" href="{% url 'decollect' movie.id %}">取消收藏</a>
+                                            {% else %}
+                                                <a class="btn-lg btn-danger" style="display: inline-block" href="{% url 'collect' movie.id %}">点击收藏</a>{% endif %}
+                                        </div>
+                                        <div class="col-1-3">
+                                            <h2><span class="movie-info-label" style="color: #fcab2b !important;">收藏人数:</span><span style="color: #fcab2b !important;">{{ movie.collect.count }}</span></h2>
+                                        </div>
+                                    </div>
+                                <li>
+                                </li>
+                                <li style="margin-top: 20px"><p style="display: inline-block; margin-right: 15px"><span class="movie-info-label" style="color: #fcab2b !important;">豆瓣评分:</span> <a href="#" style="color: #fcab2b !important;">{{ movie.d_rate }}</a></p>
+                                    <p style="display: inline-block"><span class="movie-info-label" style="color: #fcab2b !important;">标签:</span> {% for tag in movie.tags.all %}  <a href="{% url 'one_tag' tag.id %}" style="color: #fcab2b !important;">{{ tag.name }}</a>{% endfor %}</p>
+                                </li>
+                                <li style="margin-top: 20px">
+                                    {% if user_rate is not None %}
+                                        <h4><span class="movie-info-label" style="color: #fcab2b !important;">您已经进行打分:</span> <span style="color: #fcab2b !important;">{{ user_rate.mark }}</span></h4>
+                                    {% else %}
+                                        <form action="{% url 'score' movie.id %}" method="post" class="movie-score-form">
+                                            {% csrf_token %}
+                                            <span class="movie-info-label" style="color: #fcab2b !important; margin-right: 8px;">添加评分</span>
+                                            <select name="score" class="movie-score-select" style="color: #333; background: #fff; border: 1px solid #fcab2b; padding: 6px 12px; border-radius: 4px;">
+                                                <option>1.0</option>
+                                                <option>2.0</option>
+                                                <option>3.0</option>
+                                                <option>4.0</option>
+                                                <option>5.0</option>
+                                            </select>
+                                            <button type="submit" class="button bt1 movie-score-btn" style="color: #fcab2b !important; background: rgba(252,171,43,0.2) !important; border: 1px solid #fcab2b; padding: 6px 12px; border-radius: 4px; cursor: pointer;">提交</button>
+                                        </form>
+                                    {% endif %}
+                                </li>
+                                                            <div class="clear"></div>
+
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                        <div class="clear"></div>
+            <div class="art-content">
+                                <div class="clear"></div>
+                <p>{{ movie.intro }}</p>
+                <div class="clear"></div>
+            </div>
+        </article>
+        {% if main_recommend_list %}
+        <div class="widget wid-related">
+            <div class="wid-header">
+                <div class="row">
+                    <div class="col-md-9">
+                        <h5>{{ main_recommend_title }}</h5>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="button" class="button bt1" onclick="refreshMainRecommend()">换一批</button>
+                    </div>
+                </div>
+            </div>
+            <div class="wid-content">
+                <div class="row" id="main-recommend" data-url="{{ main_recommend_api_url }}">
+                    {% for m in main_recommend_list %}
+                    <div class="col-1-3">
+                        <div class="wrap-col">
+                            <a href="{% url 'movie' m.id %}"><img src="{{ MEDIA_URL }}{{ m.image_link }}"/></a>
+                            <a href="{% url 'movie' m.id %}"><h4>{{ m.name }}</h4></a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    <div class="row clearfix">
+        <div class="row">
+            <div class="col-md-9">
+                <form role="form" action="{% url 'comment' movie.id %}" method="post">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <input placeholder="快来说说点什么吧" class="form-control" name="comment" cols="10" rows="10">
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" style="float: right;" class="btn-lg btn-success">提交评论</button>
+                    </div>
+                </form>
+            </div>
+            <div class="row">
+                <div class="col-md-9">
+                    <h2 style="border-bottom: dashed #fcab2b 1px; padding-bottom: 10px">评论</h2>
+                    <div class="item-list">
+                        <ul>
+                            {% for i in comments %}
+                                <li class="list-item">
+                                    <div class="avartar">
+                                        {% if i.user.avatar %}
+                                        <a><img src="{{ i.user.avatar.url }}" alt="头像" style="width:70px;height:70px;object-fit:cover;border-radius:10px;"/></a>
+                                        {% else %}
+                                        <a><img src="{% static 'images/boy7.PNG' %}" alt="头像" style="width:70px;height:70px;object-fit:cover;border-radius:10px;"/></a>
+                                        {% endif %}
+                                    </div>
+                                    <div class="list-info">
+                                        <p>{{ i.content }}</p>
+                                        {{ i.user.username }} 发表于{{ i.create_time }}
+                                        <span class="comment-actions">
+                                            {% if user_id %}
+                                            <span class="like-comment-wrap" data-comment-id="{{ i.id }}" data-movie-id="{{ movie.id }}">
+                                            {% if i.id|is_like:user_id %}
+                                            <a href="{% url 'unlike_comment' i.id movie.id %}" class="recommend-link like-unlike-link" data-liked="1"><span class="fa fa-thumbs-up" style="color:#fcab2b;"></span> 取消点赞 ({{ i.likecomment_set.count }})</a>
+                                            {% else %}
+                                            <a href="{% url 'like_comment' i.id movie.id %}" class="recommend-link like-unlike-link" data-liked="0"><span class="fa fa-thumbs-o-up"></span> 点赞 ({{ i.likecomment_set.count }})</a>
+                                            {% endif %}
+                                            </span>
+                                            <a href="#reply-form-{{ i.id }}" class="reply-to-comment" data-comment-id="{{ i.id }}" data-username="{{ i.user.username }}">回复</a>
+                                            {% else %}
+                                            <span class="recommend-link"><span class="fa fa-thumbs-o-up"></span> ({{ i.likecomment_set.count }})</span>
+                                            {% endif %}
+                                        </span>
+                                        <div class="comment-replies-list" data-comment-id="{{ i.id }}">
+                                        {% for reply in i.commentreply_set.all %}
+                                        <div class="comment-reply" style="margin-top:8px;padding-left:15px;border-left:2px solid #fcab2b;color:#ccc;">
+                                            <small>{{ reply.user.username }} 回复: {{ reply.content }} ({{ reply.create_time }})</small>
+                                        </div>
+                                        {% endfor %}
+                                        </div>
+                                        {% if user_id %}
+                                        <div class="reply-form reply-form-hidden" id="reply-form-{{ i.id }}" style="margin-top:8px;">
+                                            <form class="reply-submit-form" action="{% url 'reply_comment' movie.id i.id %}" method="post" style="display:flex;gap:8px;align-items:center;" data-comment-id="{{ i.id }}">
+                                                {% csrf_token %}
+                                                <input type="text" name="content" placeholder="回复 {{ i.user.username }}..." class="form-control reply-content-input" style="max-width:300px;">
+                                                <button type="submit" class="btn btn-sm btn-warning">发送</button>
+                                            </form>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block bottom-js %}
+    <script>
+        function renderMainRecommend(result) {
+            var html = '';
+            for (var i = 0; i < result.length; i++) {
+                var movie = result[i];
+                html += '<div class="col-1-3"><div class="wrap-col">' +
+                    '<a href="/movie/' + movie.id + '/"><img src="' + movie.image_link + '"/></a>' +
+                    '<a href="/movie/' + movie.id + '/"><h4>' + movie.name + '</h4></a>' +
+                    '</div></div>';
+            }
+            return html;
+        }
+
+        function refreshMainRecommend() {
+            var container = $('#main-recommend');
+            if (!container.length) {
+                return;
+            }
+            var requestUrl = container.attr('data-url') || container.data('url');
+            if (!requestUrl) {
+                console.error('main recommend missing data-url');
+                alert('推荐刷新失败，请稍后重试');
+                return;
+            }
+
+            var refreshButton = container.closest('.widget').find('.button.bt1').first();
+            refreshButton.prop('disabled', true).text('加载中...');
+
+            fetch(requestUrl, {
+                method: 'GET',
+                cache: 'no-store',
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            }).then(function (response) {
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                return response.json();
+            }).then(function (result) {
+                if (!Array.isArray(result)) {
+                    console.error('main recommend response is not json array', result);
+                    throw new Error('response is not array');
+                }
+                container.html(renderMainRecommend(result));
+            }).catch(function (error) {
+                console.error('main recommend refresh failed:', error);
+                alert('推荐刷新失败，请稍后重试');
+            }).finally(function () {
+                refreshButton.prop('disabled', false).text('换一批');
+            });
+        }
+
+        function get_item_recommend() {
+            refreshMainRecommend();
+        }
+
+        function initCommentReplyLike() {
+            if (typeof jQuery === 'undefined') {
+                return;
+            }
+
+            var j = jQuery;
+
+            j(document).on('submit', '.reply-submit-form', function (ev) {
+                var form = j(this);
+                var content = form.find('.reply-content-input').val().trim();
+                if (!content) {
+                    ev.preventDefault();
+                    alert('回复内容不能为空');
+                    return false;
+                }
+                return true;
+            });
+
+            j(document).on('click', '.like-unlike-link', function (ev) {
+                ev.preventDefault();
+                ev.stopPropagation();
+
+                var link = j(this);
+                var href = link.attr('href');
+                if (!href || href === '#' || href.indexOf('javascript') === 0) {
+                    return false;
+                }
+
+                var wrap = link.closest('.like-comment-wrap');
+                j.ajax({
+                    url: href,
+                    type: 'GET',
+                    dataType: 'json',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    success: function (res) {
+                        if (!res || !res.ok || typeof res.count === 'undefined') {
+                            return;
+                        }
+
+                        var cid = wrap.data('comment-id');
+                        var mid = wrap.data('movie-id');
+                        if (res.liked) {
+                            wrap.html('<a href="/unlike_comment/' + cid + '/' + mid + '/" class="recommend-link like-unlike-link" data-liked="1"><span class="fa fa-thumbs-up" style="color:#fcab2b;"></span> 取消点赞 (' + res.count + ')</a>');
+                        } else {
+                            wrap.html('<a href="/like_comment/' + cid + '/' + mid + '/" class="recommend-link like-unlike-link" data-liked="0"><span class="fa fa-thumbs-o-up"></span> 点赞 (' + res.count + ')</a>');
+                        }
+                    }
+                });
+                return false;
+            });
+        }
+
+        function initActorTooltip() {
+            if (typeof jQuery === 'undefined') {
+                return;
+            }
+
+            $('.actor-list').hover(
+                function () {
+                    var actors = $(this).data('actors');
+                    if (!actors || actors.length <= 30) {
+                        return;
+                    }
+
+                    var tooltip = $('<div class="actor-tooltip" style="position: absolute; background: #333; color: #fff; padding: 10px; border-radius: 5px; z-index: 1000; max-width: 300px; box-shadow: 0 2px 8px rgba(0,0,0,0.3);"></div>');
+                    tooltip.text(actors);
+                    $('body').append(tooltip);
+
+                    var offset = $(this).offset();
+                    tooltip.css({
+                        top: offset.top + $(this).outerHeight() + 5 + 'px',
+                        left: offset.left + 'px'
+                    });
+                },
+                function () {
+                    $('.actor-tooltip').remove();
+                }
+            );
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function () {
+                initCommentReplyLike();
+                initActorTooltip();
+            });
+        } else {
+            initCommentReplyLike();
+            initActorTooltip();
+        }
+    </script>
+
+{% endblock %}
+

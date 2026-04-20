@@ -1,0 +1,164 @@
+.movie-info li {
+    margin-top: 15px;
+
+}
+
+#confirm-modal >*{
+    color: black;
+!important;
+}
+
+.modal-dialog{
+    width: 300px;
+}
+
+
+
+footer {
+    margin-top: 40px;
+}
+
+.a {
+    color: #fcab2b;
+}
+
+a .btn {
+    color: white;
+!important;
+}
+
+a:visited {
+    text-decoration: none;
+}
+
+.bg-yellow > * {
+    color: #fcab2b;
+!important;
+}
+
+.avartar img {
+    width: 70px;
+    margin-right: 10px;
+    border: 1px solid #a5a5a5;
+    border-radius: 10px;
+}
+
+.avartar img:hover {
+    border: 1px solid red;
+}
+
+.item-list ul {
+    margin-left: 0;
+    padding-left: 0;
+    font-size: 14px;
+}
+
+.item-list .title {
+    padding-top: 0;
+    margin-top: -10px;
+    color: #3b5998;
+    font-size: 22px;
+}
+
+.item-list li {
+    border-bottom: dashed 1px #a5a5a5;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    display: flex;
+    flex-direction: row;
+    margin-top: 30px;
+}
+
+.item-list a {
+    margin-right: 20px;
+}
+
+.item-list .blog-meta {
+    margin-bottom: 0;
+    font-size: 16px;
+}
+
+.item-list .recommend-link {
+    margin-left: auto;
+    margin-top: auto;
+    margin-bottom: auto;
+    display: block;
+}
+
+/* 分页：加宽、不换行；“跳转到”在深色背景下可见 */
+.pagination-row {
+    min-width: 100%;
+    box-sizing: border-box;
+}
+.pagination-nav {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+.pagination-jump-label {
+    color: #fcab2b !important;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+/* 搜索框：提交按钮必须清晰可见（橙色底+白字） */
+header #search input[type="submit"],
+header .search-wrap input.search-submit-btn {
+    background-color: #fcab2b !important;
+    color: #fff !important;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+header #search input[type="submit"]:hover,
+header .search-wrap input.search-submit-btn:hover {
+    background-color: #e69a1f !important;
+    color: #fff !important;
+}
+
+/* 搜索框下拉提示 */
+.search-suggest a.search-suggest-item:last-child {
+    border-bottom: none !important;
+}
+.search-suggest a.search-suggest-item:hover {
+    background: #f5f5f5;
+    color: #fcab2b;
+}
+
+/* 电影详情页：标签与文字改为橙色，深色背景下可见 */
+.movie-detail-orange .movie-info-label,
+.movie-detail-orange p,
+.movie-detail-orange li,
+.movie-detail-orange h2,
+.movie-detail-orange h4,
+.movie-detail-orange a,
+.movie-detail-orange .actor-list {
+    color: #fcab2b !important;
+}
+.movie-detail-orange a:hover,
+.movie-detail-orange .actor-list:hover {
+    color: #e69a1f !important;
+}
+/* 添加评分表单：文字橙色，下拉框和按钮背景浅色、边框橙色，保证可见 */
+.movie-detail-orange .movie-score-form .movie-info-label {
+    color: #fcab2b !important;
+    margin-right: 8px;
+}
+.movie-detail-orange .movie-score-select,
+.movie-detail-orange .movie-score-btn {
+    color: #333 !important;
+    background: #fff !important;
+    border: 1px solid #fcab2b !important;
+    padding: 6px 12px;
+    border-radius: 4px;
+}
+.movie-detail-orange .movie-score-btn {
+    cursor: pointer;
+    background: rgba(252, 171, 43, 0.2) !important;
+    color: #fcab2b !important;
+}
+.movie-detail-orange .movie-score-btn:hover {
+    background: #fcab2b !important;
+    color: #fff !important;
+}
